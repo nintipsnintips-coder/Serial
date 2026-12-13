@@ -1,0 +1,25 @@
+{
+  "name": "serial",
+  "productName": "SERIAL",
+  "version": "1.0.0",
+  "description": "SERIAL - roguelike de salas",
+  "main": "main.js",
+  "author": "SERIAL",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.serial.game",
+    "productName": "SERIAL",
+    "files": ["main.js", "game/**/*"],
+    "win": { "target": ["nsis", "portable"] },
+    "mac": { "target": "dmg" },
+    "linux": { "target": "AppImage" }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}
