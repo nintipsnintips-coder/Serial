@@ -375,7 +375,7 @@ const hintHtml=ids=>{const a=ids.map(i=>bind[i]);return a.join()===ARROWS?'FLECH
 let G=null,state='menu',time=0;
 const subLevel=()=>(G.lvl-1)%PER_STAGE+1;
 function newGame(test){
-  G={test,lvl:1,stage:1,shake:0,camX:W/2,camY:RH/2,camZoom:1.2,parts:[],shots:[],foeShots:[],fires:[],enemies:[],arcs:[],texts:[],msg:null,mq:[],fade:0,kills:0,roomsCleared:0,damageTaken:0,shotsFired:0,flow:null,flowT:0,syn:new Set(),items:new Set(),heartRooms:0,runTime:0,
+  G={test,lvl:1,stage:1,shake:0,camX:W/2,camY:RH/2,camZoom:1.2,transition:null,parts:[],shots:[],foeShots:[],fires:[],enemies:[],arcs:[],texts:[],msg:null,mq:[],fade:0,kills:0,roomsCleared:0,damageTaken:0,shotsFired:0,flow:null,flowT:0,syn:new Set(),items:new Set(),heartRooms:0,runTime:0,
     p:{x:W/2,y:ROWS*T/2,dir:'down',face:'down',hp:6,max:6,coins:4,inv:0,cd:0,shootT:0,walkT:0,moving:false,kx:0,ky:0,abil:{},wingCd:0,wingSide:1,shieldCd:0,dmgMul:1,rateMul:1,spdMul:1,rangeMul:1,flatDmg:0,guard:0,keyBoost:0,roomStreak:0},
     ghost:{x:W/2,y:ROWS*T/2,cd:0,shootT:0,n:0}};
   if(test){for(const k of ['fire','shield','dark','bolt','ghost','wings'])G.p.abil[k]=true;for(const id of Object.keys(ITEMS))give(id);G.msg=null;G.mq=[]}
@@ -1011,6 +1011,7 @@ function boss(e,d,to){
 function update(){
   const p=G.p;
   G.runTime+=DT;
+  if(G.transition){G.transition.t+=DT;if(G.transition.t>=G.transition.duration)G.transition=null;return}
   p.inv=Math.max(0,p.inv-DT);p.cd=Math.max(0,p.cd-DT);p.shootT=Math.max(0,p.shootT-DT);
   p.wingCd=Math.max(0,p.wingCd-DT);p.shieldCd=Math.max(0,p.shieldCd-DT);
   const mx=(keys.right?1:0)-(keys.left?1:0),my=(keys.down?1:0)-(keys.up?1:0);
@@ -1102,11 +1103,12 @@ function clearRoom(){
   }
 }
 function nextFloor(){
-  const prior=G.lvl, p=G.p, stageBoss=prior%PER_STAGE===0;
+  const prior=G.lvl, p=G.p, oldStage=G.stage, stageBoss=prior%PER_STAGE===0;
   G.lvl++;G.stage=stageAt(G.lvl);
   if(stageBoss){p.max=Math.min(24,p.max+2);if(prior===40){p.max=Math.min(24,p.max+2);p.hp=p.max}else p.hp=Math.min(p.max,p.hp+(prior<30?2:1))}
   else p.hp=Math.min(p.max,p.hp+(prior<30?2:1));
   buildFloor();
+  if(G.stage!==oldStage)G.transition={fromStage:oldStage,toStage:G.stage,t:0,duration:2.6};
   const sub=subLevel();
   banner('ETAPA '+G.stage+'-'+sub,sub===1?STAGE_NAMES[G.stage-1]:'VIDA AL MÁXIMO');
   if(G.stage===STAGES&&sub===1)banner('EL ATRIO','CINCO ETAPAS · CINCUENTA PISOS',3.4,'#e0364f');
@@ -1395,6 +1397,34 @@ function drawHud(){
   const b=G.enemies.find(e=>e.type==='boss');
   if(b){px(ctx,(W-200)/2,HUD+11,200,6,'#12091a');px(ctx,(W-200)/2+1,HUD+12,Math.ceil(198*Math.max(0,b.hp)/b.max),4,'#e0364f');text(b.bossName||stageBossName(),W/2,HUD+4,'#efe9db',1)}
 }
+function drawStageTransition(){
+  const tr=G.transition;if(!tr)return;
+  const progress=clamp(tr.t/tr.duration,0,1),fade=Math.min(1,progress*4,(1-progress)*4),stage=tr.toStage;
+  const colors=['#d16b77','#ef5c9a','#a9e8ff','#70d6cd','#e0364f'],accent=colors[stage-1]||'#e0364f';
+  const cx=W/2,cy=H/2-3,open=Math.sin(progress*Math.PI);
+  ctx.save();ctx.globalAlpha=Math.min(.88,fade*.88);px(ctx,0,0,W,H,'#07050b');ctx.globalAlpha=fade;
+  // Emblema geométrico por mundo en una tarjeta breve entre jefes.
+  if(stage===2){
+    for(let i=0;i<7;i++){const x=cx-48+i*16;px(ctx,x,cy-22,2,44,accent);px(ctx,x-5,cy+20,12,2,'#f7d16b')}
+    px(ctx,cx-48,cy-27,96,3,'#f7d16b');ell(ctx,cx,cy-25,55,9,'#ef5c9a55');
+  }else if(stage===3){
+    for(let i=0;i<12;i++){const a=i*6.283/12+time*.18,r=20+open*16;px(ctx,cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3,i%3?'#d9f5ff':accent)}
+    ell(ctx,cx,cy,37+open*8,16+open*3,'#a9e8ff22');
+  }else if(stage===4){
+    for(let i=0;i<12;i++){const a=i*6.283/12+time*.12,r=i%2?35:43;px(ctx,cx+Math.cos(a)*r,cy+Math.sin(a)*r,6,6,i%3?'#b3a266':accent)}
+    ell(ctx,cx,cy,25+open*5,25+open*5,'#20292d');ell(ctx,cx,cy,12,12,accent);
+  }else if(stage===5){
+    px(ctx,cx-38,cy-15,76,35,'#30101a');px(ctx,cx-31,cy-20,62,7,accent);px(ctx,cx-24,cy+20,48,4,'#6b172a');
+    for(let i=0;i<9;i++)px(ctx,cx-22+i*5,cy-32-(i%2)*7,2,13,'#d16b77');
+    glow(cx,cy,42+open*16,'#8f1834');
+  }else{
+    for(let i=0;i<9;i++){const a=i*6.283/9+time*.2;px(ctx,cx+Math.cos(a)*35,cy+Math.sin(a)*13,3,3,accent)}
+    ctx.drawImage(BOSS[(time*3|0)%2],cx-22,cy-24);
+  }
+  ctx.globalAlpha=fade;text('ETAPA '+stage+' / '+STAGES,cx,cy+49,accent,1,2);text(STAGE_NAMES[stage-1],cx,cy+65,'#efe9db',1,1);
+  for(let i=0;i<14;i++){const x=(i*43+time*28)%W,y=(i*29+time*17)%H;px(ctx,x,y,2,2,accent)}
+  ctx.restore();
+}
 const [vig,vg]=mk(W,ROWS*T);
 {const gr=vg.createRadialGradient(W/2,RH/2,110,W/2,RH/2,300);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000a');vg.fillStyle=gr;vg.fillRect(0,0,W,ROWS*T)}
 function draw(){
@@ -1443,6 +1473,7 @@ function draw(){
   drawHud();
   if(G.msg){const k=Math.min(1,G.msg.t*3,(G.msg.dur-G.msg.t)*5);ctx.globalAlpha=Math.max(0,k);px(ctx,0,HUD+18,W,30,'#0c0a12cc');text(G.msg.a,W/2,HUD+22,'#ece6da',1,2);text(G.msg.b,W/2,HUD+38,G.msg.c,1);ctx.globalAlpha=1}
   if(G.fade>0){ctx.globalAlpha=G.fade*4;px(ctx,0,HUD,W,ROWS*T,'#07050b');ctx.globalAlpha=1}
+  drawStageTransition();
 }
 
 /* ===================== MENÚS Y ENTRADA ===================== */
