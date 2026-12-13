@@ -1139,6 +1139,40 @@ function drawBossEntrance(e){
   for(let i=0;i<8;i++){const a=i*.785+time*1.4,r=18+ease*24;if(i%2===0)px(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r*.45,2,3,'#c23b50')}
   if(p>.1){const frame=BOSS[(e.anim*3|0)%2],scale=.16+ease*.84,w=44*scale,h=46*scale;ctx.globalAlpha=clamp(p*1.5,0,1);glow(x,y-h*.58,12+ease*15,'#a52c44');ctx.drawImage(frame,Math.round(x-w/2),Math.round(y-4-h),Math.round(w),Math.round(h));ctx.globalAlpha=1}
 }
+function drawWorldBoss(e,x,y){
+  const stage=e.bossStage||G.stage,alert=['ring','burst','summon','slam','dash'].includes(e.st),pulse=Math.sin(e.anim*2);
+  shadow(x,y+10,stage===5?28:19);
+  if(stage===1){ctx.drawImage(BOSS[(e.anim*3|0)%2],x-22,y-42);return}
+  if(stage===2){
+    // Maestro de pista: frac, gola de rayas y bolas de malabares animadas.
+    ell(ctx,x,y-18,17,20,'#492036');px(ctx,x-18,y-8,36,5,'#db496c');px(ctx,x-16,y-4,32,2,'#f0ca76');
+    ell(ctx,x,y-34,11,10,'#d9b99e');px(ctx,x-13,y-42,26,3,'#25121d');px(ctx,x-9,y-54,18,12,'#391c2a');px(ctx,x-11,y-55,22,3,'#db496c');
+    px(ctx,x-7,y-36,4,3,'#1c101a');px(ctx,x+3,y-36,4,3,'#1c101a');px(ctx,x-2,y-29,5,2,'#56172c');
+    for(let i=0;i<3;i++){const a=time*(alert?2.4:1.4)+i*2.094;ell(ctx,x+Math.cos(a)*25,y-28+Math.sin(a)*12,4,4,['#ffd04a','#ef5c9a','#a98cff'][i])}
+  }else if(stage===3){
+    // Custodio del cielo: alas segmentadas, halo quebrado y rostro de mármol.
+    for(const side of [-1,1])for(let i=0;i<5;i++){const lift=Math.sin(time*2+i*.4)*2;px(ctx,x+side*(13+i*3),y-30-i*2+lift,side===-1?-8:8,5,i%2?'#a9e8ff':'#d9f5ff');px(ctx,x+side*(12+i*3),y-26-i*2+lift,side===-1?-7:7,1,'#587b91')}
+    ell(ctx,x,y-18,12,19,'#dce6e6');ell(ctx,x,y-41,9,9,'#f3eee1');px(ctx,x-15,y-55,30,2,'#d9f5ff');px(ctx,x-12,y-58,2,6,'#d9f5ff');px(ctx,x+10,y-58,2,6,'#d9f5ff');
+    px(ctx,x-6,y-43,4,3,'#26394e');px(ctx,x+2,y-43,4,3,'#26394e');px(ctx,x-2,y-34,5,2,'#a53b54');glow(x,y-50,23,'#a9e8ff');
+  }else if(stage===4){
+    // Ensamble: torso industrial, brazos articulados y núcleo expuesto.
+    px(ctx,x-17,y-40,34,37,'#3c555b');px(ctx,x-12,y-48,24,10,'#879184');px(ctx,x-11,y-37,22,4,'#20292d');
+    px(ctx,x-12,y-30,24,17,'#252e32');ell(ctx,x,y-23,8+Math.sin(time*4),8+Math.sin(time*4),'#d87b42');ell(ctx,x,y-23,4,4,'#ffdb83');
+    for(const side of [-1,1]){px(ctx,x+side*19,y-35,side*5,7,'#b3a266');px(ctx,x+side*21,y-28,side*3,13,'#647476');px(ctx,x+side*19,y-16,side*7,5,'#343f43')}
+    px(ctx,x-12,y-5,8,6,'#232a2c');px(ctx,x+4,y-5,8,6,'#232a2c');
+  }else{
+    // El Ascendido: entidad espiritual original, corrompida, con manto y corona de espinas.
+    glow(x,y-35,38,alert?'#a51c39':'#6b172a');px(ctx,x-26,y-28,52,8,'#30101a');px(ctx,x-22,y-25,44,24,'#541522');px(ctx,x-29,y-12,58,24,'#3a101c');
+    px(ctx,x-34,y+7,68,5,'#26101a');px(ctx,x-22,y+12,44,3,'#130b12');
+    for(let i=0;i<9;i++){const xx=x-20+i*5,up=(i%2?8:14)+pulse*2;px(ctx,xx,y-53-up,2,up,'#76192b');px(ctx,xx-2,y-53-up,5,2,'#d16b77')}
+    ell(ctx,x,y-48,13,13,'#b18b80');px(ctx,x-9,y-53,7,4,'#21101a');px(ctx,x+2,y-53,7,4,'#21101a');
+    px(ctx,x-7,y-52,4,3,alert?'#ff4b68':'#34101c');px(ctx,x+3,y-52,4,3,alert?'#ff4b68':'#34101c');
+    px(ctx,x-2,y-45,4,9,'#6c1528');px(ctx,x-1,y-37,3,9,'#d16b77');px(ctx,x-5,y-32,11,2,'#21101a');
+    px(ctx,x-1,y-28,3,27,'#d14558');px(ctx,x-12,y-20,25,3,'#b7354e');
+  }
+  if(alert){const c=stage===3?'#a9e8ff':stage===4?'#70d6cd':'#ff647b';glow(x,y-24,stage===5?42:29,c);for(let i=0;i<6;i++){const a=time*.7+i*6.283/6;px(ctx,x+Math.cos(a)*(stage===5?31:22),y-24+Math.sin(a)*12,2,3,c)}}
+  if(e.st==='air')ell(ctx,e.tx,e.ty+6,26*(1-e.t/.8),10*(1-e.t/.8),'#e0364f55');
+}
 function zig(x1,y1,x2,y2,col,amp=5){
   const n=Math.max(3,Math.hypot(x2-x1,y2-y1)/8|0);let ax=x1,ay=y1;
   for(let i=1;i<=n;i++){const k=i/n,bx=x1+(x2-x1)*k+(i<n?rnd(-amp,amp):0),by=y1+(y2-y1)*k+(i<n?rnd(-amp,amp):0);
@@ -1244,8 +1278,8 @@ function drawEnemy(e){
     else{ell(ctx,x,y-3,e.type==='shard'?5:8,e.type==='shard'?5:8,core);px(ctx,x-4,y-6,3,2,'#2a1019');px(ctx,x+2,y-6,3,2,'#2a1019');px(ctx,x-1,y-2,2,2,'#ffe274');if(e.type==='splitter')px(ctx,x-1,y-13,2,5,'#ffad76')}
     if(e.hp<e.max){px(ctx,x-9,top-5,18,3,'#12091a');px(ctx,x-8,top-4,Math.ceil(16*e.hp/e.max),1,e.type==='seraph'?'#a9e8ff':'#ff4560')}return;
   }
-  if(e.type==='boss'){const bossCols=['#e0364f','#bd62df','#d99b53','#65c8b7','#d68170','#7bb6e2','#dbbf6a','#f0e9db'],c=bossCols[G.lvl-1]||'#efe9db';glow(x,y-14-e.z,34,c);for(let i=0;i<G.lvl;i++){const a=time*.8+i*6.28/Math.max(1,G.lvl);px(ctx,x+Math.cos(a)*23,y-15+Math.sin(a)*11,2,2,c)}text(String(8-G.lvl),x,y-16-e.z,c,1,2)}
-  spr(e.flash>0?flashOf(s):s,x+dx,top,flip);
+  if(e.type==='boss')drawWorldBoss(e,x+dx,y-e.z);
+  else spr(e.flash>0?flashOf(s):s,x+dx,top,flip);
   if(e.hp<e.max&&e.type!=='boss'){px(ctx,x-9,top-4,18,3,'#12091a');px(ctx,x-8,top-3,Math.ceil(16*e.hp/e.max),1,'#ff4560')}
 }
 function drawPlayer(){
