@@ -1,6 +1,6 @@
 # SERIAL — Plan técnico de expansión
 
-**Estado:** propuesta técnica, todavía no implementada.
+**Estado:** implementación parcial en la rama `codex/serial-expansion-camera-2026-12-13`; todavía no es la versión definitiva ni está integrada en `main`.
 **Alcance solicitado:** cinco mundos de diez pisos (nueve pisos normales y un jefe por mundo), con dificultad creciente, enemigos y jefes originales, presentación visual propia y conservación de las mecánicas aprobadas.
 **Roles de trabajo:** Claude Sonnet define y valida la arquitectura/diseño; ChatGPT Codex ejecuta, integra y verifica siguiendo esta especificación y las decisiones aprobadas.
 
@@ -29,11 +29,11 @@ No se encontraron carpetas de assets ni pruebas automatizadas en el árbol inspe
 
 Estos sistemas se deben extender mediante cambios pequeños y comprobables. No reconstruir el juego ni reemplazar el bucle, controles, colisiones, guardado o generación de salas.
 
-### Discrepancia de versiones que bloquea integrar cambios
+### Estado de las ramas y del trabajo
 
-El árbol de trabajo local ya contiene cambios no confirmados en `game/index.html` (+572/−138 líneas según `git diff --numstat`), incluyendo cinco etapas de diez pisos. `HEAD` (`25794c0`, “Add SERIAL game source”) todavía define cuatro etapas de dos pisos. Una instrucción anterior mencionó tres etapas de noventa pisos. Ninguna fuente coincide con todas esas cifras.
+La rama `main` conserva la versión base de cuatro etapas por dos pisos. La rama de expansión remota ya contiene una primera integración con cinco etapas de diez pisos, arte procedural por mundo, zoom de cámara y transiciones de mundo. El árbol local de trabajo mantiene el HTML completo con cambios pendientes de sincronizar a esa rama; no se debe publicar directamente en `main` ni reemplazarlo con la base antigua.
 
-Este plan toma como **objetivo de diseño más reciente: 5 × 10 = 50 pisos**. Antes de implementar en GitHub, Claude y el dueño deben confirmar que ésa es la fuente de verdad y preservar/revisar los cambios locales del HTML. No descartar, restablecer ni sobrescribir ese archivo para sincronizarlo con `HEAD`. No se pudo confirmar que el archivo de trabajo local esté publicado en la rama remota.
+Este plan toma como **objetivo aprobado: 5 × 10 = 50 pisos**. Se conserva la base local y la publicación se hace únicamente en la rama de expansión para revisión. Los cambios visuales/cámara no deben cambiar controles, movimiento ni colisiones. Las tareas restantes de este documento describen el trabajo necesario antes de llamar al juego completo.
 
 ## 2. Objetivos y límites
 
@@ -160,4 +160,3 @@ Actualmente `package.json` no tiene script `test` y no se encontraron suites. An
 ## 7. Instrucción de ejecución para ChatGPT Codex
 
 Antes de cada fase, leer este documento, las instrucciones del repo y la tarea aprobada de Claude. Confirmar la rama/base y el estado de `game/index.html`. Inspeccionar únicamente los sistemas afectados; implementar el cambio más pequeño que cumpla el criterio; revisar el diff para detectar cambios ajenos; ejecutar las pruebas de esa fase y registrar comandos/resultados reales. Si una prueba no puede ejecutarse, reportarlo como pendiente. No afirmar compatibilidad, victoria, empaquetado ni push sin comprobarlo. Ante discrepancia de diseño o riesgo para datos existentes, detener solo esa fase y presentar a Claude y al dueño una alternativa concreta, conservando el estado actual.
-
