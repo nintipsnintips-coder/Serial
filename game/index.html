@@ -1140,14 +1140,14 @@ function clearRoom(){
 function nextFloor(){
   const prior=G.lvl, p=G.p, oldStage=G.stage, stageBoss=prior%PER_STAGE===0;
   G.lvl++;G.stage=stageAt(G.lvl);
-  // Un piso nuevo ya no regala vida ni aumenta el máximo automáticamente.
-  // Cada jefe de mundo da un contenedor y una cura completa como recompensa clara.
+  // La escalera restaura poco: 1 corazón en mundos 1–3 y medio corazón en 4–5.
+  // Solo vencer al jefe de mundo aumenta el máximo y cura por completo.
   if(stageBoss){p.max=Math.min(24,p.max+2);p.hp=p.max}
-  else p.hp=Math.min(p.max,p.hp+Math.max(0,Math.floor((p.max-p.hp)*.08)));
+  else p.hp=Math.min(p.max,p.hp+(G.stage<=3?2:1));
   buildFloor();
   if(G.stage!==oldStage)G.transition={fromStage:oldStage,toStage:G.stage,t:0,duration:2.6};
   const sub=subLevel();
-  banner('ETAPA '+G.stage+'-'+sub,sub===1?STAGE_NAMES[G.stage-1]:'VIDA AL MÁXIMO');
+  banner('ETAPA '+G.stage+'-'+sub,sub===1?STAGE_NAMES[G.stage-1]:stageBoss?'RECOMPENSA DEL JEFE':'PISO '+G.lvl);
   if(G.stage===STAGES&&sub===1)banner('EL ATRIO','CINCO ETAPAS · CINCUENTA PISOS',3.4,'#e0364f');
 }
 function updateFx(){
